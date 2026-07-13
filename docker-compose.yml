@@ -1,0 +1,30 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    environment:
+      - POSTGRES_USER=knowledge_studio
+      - POSTGRES_PASSWORD=knowledge_studio
+      - POSTGRES_DB=knowledge_studio
+
+  web:
+    build: .
+    command: >
+      sh -c "python manage.py migrate &&
+             python manage.py runserver 0.0.0.0:8000"
+    volumes:
+      - .:/app
+    ports:
+      - "8000:8000"
+    environment:
+      - DEBUG=True
+      - SECRET_KEY=django-insecure-s00&igksp6apiaa8wot5$-)j(n$+zc(al+g6x21!luam@6a*^*
+      - DATABASE_URL=postgres://knowledge_studio:knowledge_studio@db:5432/knowledge_studio
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
